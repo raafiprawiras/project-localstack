@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="receipt-layout">
+  <div class="receipt-card glass-card">
+    <div class="receipt-header">
+      <span class="receipt-logo">R</span>
+      <div>
+        <p class="eyebrow">Digital Receipt</p>
+        <h1>{{ order.order_id }}</h1>
+      </div>
+    </div>
+
+    <div class="receipt-lines">
+      <div><span>Customer</span><strong>{{ order.customer_name }}</strong></div>
+      <div><span>Menu</span><strong>{{ order.menu_name }}</strong></div>
+      <div><span>Quantity</span><strong>{{ order.quantity }}</strong></div>
+      <div><span>Harga</span><strong>{{ order.price|rupiah }}</strong></div>
+      <div><span>Total</span><strong>{{ order.total|rupiah }}</strong></div>
+      <div><span>Status</span><strong><span class="status {{ order.status|lower }}">{{ order.status }}</span></strong></div>
+      <div><span>Sumber Receipt</span><strong>{{ receipt_source }}</strong></div>
+      {% if order.receipt_key %}
+        <div><span>S3 Key</span><strong>{{ order.receipt_key }}</strong></div>
+      {% endif %}
+    </div>
+
+    {% if receipt %}
+      <pre class="receipt-json">{{ receipt | tojson(indent=2) }}</pre>
+    {% else %}
+      <div class="receipt-note">
+        Receipt S3 akan tersedia setelah admin memproses order dari Barista Queue.
+      </div>
+    {% endif %}
+
+    <div class="hero-actions">
+      <a class="button primary" href="{{ url_for('customer_page') }}">Kembali Order</a>
+      <a class="button ghost" href="{{ url_for('admin_dashboard') if admin_username else url_for('login') }}">Admin Dashboard</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

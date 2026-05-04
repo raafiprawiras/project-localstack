@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="admin-hero glass-card">
+  <div>
+    <p class="eyebrow">Admin Dashboard</p>
+    <h1>Control room untuk order, menu, dan receipt.</h1>
+    <p>Kelola menu Coffee Shop dan proses antrean pesanan yang masuk melalui SQS.</p>
+  </div>
+  <form method="post" action="{{ url_for('process_queue') }}">
+    <button class="button primary large" type="submit">Process Next Barista Queue</button>
+  </form>
+</section>
+
+<section class="stats-grid">
+  <div class="stat-card glass-card">
+    <span>Menu Aktif</span>
+    <strong>{{ stats.total_menus }}</strong>
+  </div>
+  <div class="stat-card glass-card">
+    <span>Queue SQS</span>
+    <strong>{{ stats.queued_orders }}</strong>
+  </div>
+  <div class="stat-card glass-card">
+    <span>Ready Orders</span>
+    <strong>{{ stats.ready_orders }}</strong>
+  </div>
+  <div class="stat-card glass-card">
+    <span>Total Sales</span>
+    <strong>{{ stats.total_sales|rupiah }}</strong>
+  </div>
+</section>
+
+<section class="admin-grid">
+  <article class="glass-card form-panel">
+    <p class="eyebrow">Tambah Menu</p>
+    <h2>Menu baru langsung masuk DynamoDB</h2>
+    <form method="post" action="{{ url_for('add_menu') }}" class="stack-form">
+      <label>
+        Nama Menu
+        <input name="name" type="text" placeholder="Contoh: Hazelnut Cloud Latte" required>
+      </label>
+      <div class="form-row">
+        <label>
+          Kategori
+          <input name="category" type="text" placeholder="Latte" required>
+        </label>
+        <label>
+          Emoji
+          <input name="emoji" type="text" placeholder="☕" maxlength="4">
+        </label>
+      </div>
+      <label>
+        Harga
+        <input name="price" type="number" min="1" placeholder="35000" required>
+      </label>
+      <label>
+        Deskripsi
+        <textarea name="description" rows="4" placeholder="Deskripsi menu premium..." required></textarea>
+      </label>
+      <button class="button primary full" type="submit">Tambah Menu</button>
+    </form>
+  </article>
+
+  <article class="glass-card queue-panel">
+    <p class="eyebrow">Barista Queue</p>
+    <h2>Order menunggu proses</h2>
+    <div class="queue-list">
+      {% for order in queue_orders %}
+        <div class="queue-item">
+          <span class="queue-id">{{ order.order_id }}</span>
+          <strong>{{ order.menu_name }} × {{ order.quantity }}</strong>
+          <small>{{ order.customer_name }} • {{ order.total|rupiah }}</small>
+        </div>
+      {% else %}
+        <div class="empty-state inner">Antrean kosong. Semua order sudah diproses.</div>
+      {% endfor %}
+    </div>
+  </article>
+</section>
+
+<section class="section-heading compact">
+  <p class="eyebrow">Menu Management</p>
+  <h2>Daftar Menu</h2>
+</section>
+
+<section class="table-card glass-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Menu</th>
+          <th>Kategori</th>
+          <th>Harga</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in menus %}
+          <tr>
+            <td>{{ item.emoji or '☕' }} {{ item.name }}</td>
+            <td>{{ item.category }}</td>
+            <td>{{ item.price|rupiah }}</td>
+            <td>
+              {% if item.is_active %}
+                <span class="status ready">ACTIVE</span>
+              {% else %}
+                <span class="status queued">INACTIVE</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('toggle_menu', menu_id=item.menu_id) }}">
+                <button class="mini-button" type="submit">Toggle</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">Belum ada menu.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="section-heading compact">
+  <p class="eyebrow">Order History</p>
+  <h2>Riwayat Order & Receipt</h2>
+</section>
+
+<section class="table-card glass-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Menu</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Receipt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>{{ order.order_id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td>{{ order.menu_name }} × {{ order.quantity }}</td>
+            <td>{{ order.total|rupiah }}</td>
+            <td><span class="status {{ order.status|lower }}">{{ order.status }}</span></td>
+            <td><a class="text-link" href="{{ url_for('receipt_page', order_id=order.order_id) }}">Buka</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">Belum ada order.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

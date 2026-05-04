@@ -1,0 +1,33 @@
+services:
+  localstack:
+    image: localstack/localstack:2.3
+    container_name: modern-coffee-localstack
+    ports:
+      - "4566:4566"
+    environment:
+      - SERVICES=s3,sqs,dynamodb
+      - AWS_DEFAULT_REGION=us-east-1
+      - DEBUG=1
+    volumes:
+      - localstack-data:/var/lib/localstack
+
+  app:
+    build: .
+    container_name: modern-coffee-app
+    ports:
+      - "5000:5000"
+    depends_on:
+      - localstack
+    environment:
+      - APP_NAME=Raafi Coffee Atelier
+      - APP_SECRET_KEY=coffee-localstack-secret
+      - AWS_REGION=us-east-1
+      - AWS_ENDPOINT_URL=http://localstack:4566
+      - S3_BUCKET_NAME=modern-coffee-receipts
+      - SQS_QUEUE_NAME=modern-coffee-orders
+      - MENU_TABLE_NAME=ModernCoffeeMenu
+      - ORDERS_TABLE_NAME=ModernCoffeeOrders
+      - USERS_TABLE_NAME=ModernCoffeeUsers
+
+volumes:
+  localstack-data:

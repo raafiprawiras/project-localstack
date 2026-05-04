@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('customer_page') }}">
+      <span class="brand-mark">R</span>
+      <span>
+        <strong>{{ app_name }}</strong>
+        <small>LocalStack Coffee Cloud</small>
+      </span>
+    </a>
+    <nav>
+      <a href="{{ url_for('customer_page') }}">Customer</a>
+      {% if admin_username %}
+        <a href="{{ url_for('admin_dashboard') }}">Admin Dashboard</a>
+        <a class="nav-pill" href="{{ url_for('logout') }}">Logout</a>
+      {% else %}
+        <a class="nav-pill" href="{{ url_for('login') }}">Admin Login</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="page-shell">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <section class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </section>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <span>DynamoDB Menu & Orders</span>
+    <span>SQS Barista Queue</span>
+    <span>S3 Digital Receipts</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-copy glass-card">
+    <p class="eyebrow">Admin Access</p>
+    <h1>Masuk ke dashboard coffee atelier.</h1>
+    <p>
+      Admin dapat menambahkan menu langsung dari website, melihat antrean barista,
+      memproses order dari SQS, dan membuat receipt digital ke S3.
+    </p>
+    <div class="credential-box">
+      <span>Default Login</span>
+      <strong>admin / admin123</strong>
+    </div>
+  </div>
+
+  <form class="login-card glass-card" method="post" action="{{ url_for('login') }}">
+    <h2>Admin Login</h2>
+    <label>
+      Username
+      <input type="text" name="username" placeholder="admin" required autofocus>
+    </label>
+    <label>
+      Password
+      <input type="password" name="password" placeholder="admin123" required>
+    </label>
+    <button class="button primary full" type="submit">Login</button>
+    <a class="text-link center" href="{{ url_for('customer_page') }}">Kembali ke customer page</a>
+  </form>
+</section>
+{% endblock %}

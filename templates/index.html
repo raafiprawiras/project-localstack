@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero-grid">
+  <div class="hero-card glass-card">
+    <p class="eyebrow">Modern Coffee Ordering</p>
+    <h1>Luxury coffee shop dengan simulasi cloud lokal.</h1>
+    <p class="hero-copy">
+      Pesan kopi dari halaman customer, order akan tersimpan di DynamoDB,
+      masuk antrean SQS, lalu diproses barista hingga receipt digital dibuat di S3.
+    </p>
+    <div class="hero-actions">
+      <a class="button primary" href="#menu">Order Coffee</a>
+      <a class="button ghost" href="{{ url_for('login') }}">Admin Area</a>
+    </div>
+  </div>
+
+  <aside class="cloud-panel glass-card">
+    <span class="panel-icon">☁️</span>
+    <h2>3 LocalStack Services</h2>
+    <ul class="service-list">
+      <li><strong>DynamoDB</strong><span>menu, admin, dan order</span></li>
+      <li><strong>SQS</strong><span>barista queue</span></li>
+      <li><strong>S3</strong><span>digital receipt</span></li>
+    </ul>
+  </aside>
+</section>
+
+<section id="menu" class="section-heading">
+  <p class="eyebrow">Curated Menu</p>
+  <h2>Pilih menu favorit kamu</h2>
+</section>
+
+<section class="menu-grid">
+  {% for item in menus %}
+    <article class="menu-card glass-card">
+      <div class="menu-top">
+        <div class="menu-emoji">{{ item.emoji or '☕' }}</div>
+        <span class="category">{{ item.category }}</span>
+      </div>
+      <h3>{{ item.name }}</h3>
+      <p>{{ item.description }}</p>
+      <div class="price-row">
+        <strong>{{ item.price|rupiah }}</strong>
+      </div>
+      <form class="order-form" method="post" action="{{ url_for('create_order') }}">
+        <input type="hidden" name="menu_id" value="{{ item.menu_id }}">
+        <label>
+          Nama Customer
+          <input type="text" name="customer_name" placeholder="Contoh: Raafi" required>
+        </label>
+        <div class="form-row">
+          <label>
+            Qty
+            <input type="number" name="quantity" min="1" value="1" required>
+          </label>
+          <label>
+            Catatan
+            <input type="text" name="note" placeholder="Less ice / extra shot">
+          </label>
+        </div>
+        <button type="submit" class="button primary full">Order Coffee</button>
+      </form>
+    </article>
+  {% else %}
+    <div class="empty-state glass-card">Belum ada menu aktif. Login admin untuk menambahkan menu.</div>
+  {% endfor %}
+</section>
+
+<section class="section-heading compact">
+  <p class="eyebrow">Live Orders</p>
+  <h2>Order terakhir</h2>
+</section>
+
+<section class="table-card glass-card">
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>Customer</th>
+          <th>Menu</th>
+          <th>Total</th>
+          <th>Status</th>
+          <th>Receipt</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td>{{ order.order_id }}</td>
+            <td>{{ order.customer_name }}</td>
+            <td>{{ order.menu_name }} × {{ order.quantity }}</td>
+            <td>{{ order.total|rupiah }}</td>
+            <td><span class="status {{ order.status|lower }}">{{ order.status }}</span></td>
+            <td><a class="text-link" href="{{ url_for('receipt_page', order_id=order.order_id) }}">Lihat</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6">Belum ada order.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
